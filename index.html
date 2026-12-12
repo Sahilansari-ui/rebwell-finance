@@ -8,144 +8,184 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <meta name="theme-color" content="#070a10" id="metaTheme" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070a10;
-      --bg-mesh: radial-gradient(circle at 12% 8%, rgba(16,185,129,0.14), transparent 38%),
-                 radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10), transparent 35%),
-                 #070a10;
-      --card: rgba(17, 22, 34, 0.88);
-      --card-solid: #111622;
-      --card2: #182032;
-      --border: rgba(255,255,255,0.09);
-      --border-strong: rgba(255,255,255,0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --green-2: #34d399;
-      --green-soft: rgba(16,185,129,0.15);
-      --red: #fb7185;
-      --red-soft: rgba(251,113,133,0.15);
-      --gold: #fbbf24;
-      --blue: #38bdf8;
-      --purple: #a78bfa;
-      --shadow: 0 12px 32px rgba(0,0,0,0.42);
-      --nav-bg: rgba(11, 15, 24, 0.92);
-      --hero-bg: linear-gradient(145deg, #101d2c 0%, #0d1320 55%, #0c1718 100%);
-      --radius: 20px;
-    }
+  <link rel="stylesheet" href="./style.css?v=2" />
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo-box">RW</div>
+      <div><h1>RebWell Finance</h1><span id="brandSub">Smart Paisa Manager</span></div>
+    </div>
+    <div class="head-btns">
+      <button class="lang-pill" id="langQuickBtn" onclick="cycleLang()">🌐 HN</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()">👁️</button>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
 
-    body.light {
-      --bg: #f1f5f9;
-      --bg-mesh: radial-gradient(circle at 10% 5%, rgba(16,185,129,0.12), transparent 36%),
-                 radial-gradient(circle at 90% 10%, rgba(14,165,233,0.10), transparent 36%),
-                 #f1f5f9;
-      --card: rgba(255, 255, 255, 0.95);
-      --card-solid: #ffffff;
-      --card2: #f1f5f9;
-      --border: rgba(15,23,42,0.08);
-      --border-strong: rgba(15,23,42,0.16);
-      --text: #0f172a;
-      --muted: #64748b;
-      --green: #059669;
-      --green-2: #10b981;
-      --green-soft: rgba(5,150,105,0.11);
-      --red: #e11d48;
-      --red-soft: rgba(225,29,72,0.10);
-      --gold: #d97706;
-      --blue: #0284c7;
-      --purple: #7c3aed;
-      --shadow: 0 8px 26px rgba(15,23,42,0.07);
-      --nav-bg: rgba(255, 255, 255, 0.94);
-      --hero-bg: linear-gradient(145deg, #0f172a 0%, #132a2e 55%, #0b2220 100%);
-    }
+  <section class="tab-page active" id="tab-home">
+    <div class="card hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label" data-i18n="netBalance">NET BALANCE (IS MAHINE)</div>
+          <div class="balance" id="netBalance">₹0</div>
+          <div class="hero-sub" id="scoreMsg">Shuruat karo!</div>
+          <button class="salary-cta" onclick="quickAddSalary()" id="salaryQuickBtn">💼 + Salary Add Karo</button>
+        </div>
+        <div class="score-ring" id="scoreRing" style="--p:50">
+          <div class="score-inner"><b id="scoreVal">50</b><small>SCORE</small></div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="h-stat"><span data-i18n="incomeLbl">INCOME</span><strong class="green-hero" id="totalIncome">₹0</strong></div>
+        <div class="h-stat"><span data-i18n="expenseLbl">EXPENSE</span><strong class="red-hero" id="totalExpense">₹0</strong></div>
+        <div class="h-stat"><span data-i18n="safeDaily">SAFE / DAY</span><strong class="blue-hero" id="safeDaily">₹0</strong></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head"><span data-i18n="budgetUsage">Monthly Budget Usage</span><span id="budgetText">₹0 / ₹15,000</span></div>
+        <div class="bar"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+      </div>
+    </div>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-      background: var(--bg-mesh);
-      background-attachment: fixed;
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding-bottom: 92px;
-      transition: background .25s, color .25s;
-    }
-    .app { width: 100%; max-width: 500px; padding: 14px 14px 28px; }
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="smartAddTitle">⚡ Automagic Smart-Add</h2><span class="label">200petrol • 25000sellery</span></div>
+      <div class="seg-row">
+        <button class="seg-btn active" id="mode-auto" onclick="setAddMode('auto')" data-i18n="modeAuto">✨ Auto</button>
+        <button class="seg-btn exp" id="mode-expense" onclick="setAddMode('expense')" data-i18n="modeExp">− Kharcha</button>
+        <button class="seg-btn inc" id="mode-income" onclick="setAddMode('income')" data-i18n="modeInc">+ Income</button>
+      </div>
+      <div class="smart-box">
+        <input id="smartInput" placeholder="Likho: 200petrol, 500rashan, 25000 salary..." oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') handleSmartAdd()" />
+        <button class="btn-mic" id="micBtn" onclick="startVoice()">🎙️</button>
+        <button class="btn" onclick="handleSmartAdd()" data-i18n="addBtn">Add</button>
+      </div>
+      <div class="preview-box" id="livePreview">
+        <div class="preview-top">
+          <div class="preview-meta"><button class="p-badge" id="prevTypeBtn" onclick="flipPreviewType()">− Expense</button><strong id="prevTitle" style="font-size:13px">Petrol</strong></div>
+          <strong id="prevAmount" style="font-size:16px">₹200</strong>
+        </div>
+        <div class="preview-controls">
+          <select id="prevCat" onchange="manualPrevCat=this.value"></select>
+          <select id="prevPay" onchange="manualPrevPay=this.value"><option value="UPI">📱 UPI</option><option value="Cash">💵 Cash</option><option value="Bank">🏦 Bank</option><option value="Card">💳 Card</option></select>
+        </div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="quickFill('200petrol')">⛽ 200 Petrol</button>
+        <button class="chip" onclick="quickFill('500 rashan')">🛒 500 Rashan</button>
+        <button class="chip" onclick="quickFill('45 chai')">☕ 45 Chai</button>
+        <button class="chip" onclick="quickFill('299 recharge')">📱 299 Recharge</button>
+        <button class="chip" onclick="quickFill('25000 salary')">💼 +25k Salary</button>
+      </div>
+    </div>
 
-    /* HEADER */
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; gap: 8px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .logo-box {
-      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
-      background: linear-gradient(135deg, #10b981, #0ea5e9);
-      display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #04130d;
-      box-shadow: 0 6px 18px rgba(16,185,129,0.32);
-    }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; }
-    .brand span { font-size: 11px; color: var(--green); font-weight: 700; display: block; }
-    .head-btns { display: flex; align-items: center; gap: 6px; }
-    .lang-pill {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      height: 36px; padding: 0 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
-      cursor: pointer; display: flex; align-items: center; gap: 4px;
-    }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      width: 36px; height: 36px; border-radius: 11px; cursor: pointer;
-      display: grid; place-items: center; font-size: 15px; transition: transform .15s, border-color .2s;
-    }
-    .icon-btn:active { transform: scale(0.93); }
-    .icon-btn.active { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="analyticsTitle">📊 Kharcha Breakdown</h2><span class="label" id="topCatBadge">—</span></div>
+      <div id="analyticsBody"></div>
+    </div>
 
-    /* CARDS */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; margin-bottom: 13px;
-      box-shadow: var(--shadow); backdrop-filter: blur(12px);
-    }
+    <div class="card">
+      <div class="section-head">
+        <h2 data-i18n="recentTitle">📋 Poora Hisaab</h2>
+        <div style="display:flex;gap:5px">
+          <button class="chip active" id="f-all" onclick="setFilter('all')" data-i18n="fAll">All</button>
+          <button class="chip" id="f-expense" onclick="setFilter('expense')" data-i18n="fExp">Kharcha</button>
+          <button class="chip" id="f-income" onclick="setFilter('income')" data-i18n="fInc">Income</button>
+        </div>
+      </div>
+      <div class="search-row"><input id="searchTxn" placeholder="Search karo..." oninput="renderTxns()" /></div>
+      <div id="txnList"></div>
+    </div>
+  </section>
 
-    /* PREMIUM FINTECH HERO CARD (Always rich dark metallic vault look) */
-    .hero-card {
-      background: var(--hero-bg);
-      color: #f8fafc;
-      border: 1px solid rgba(52,211,153,0.22);
-      position: relative; overflow: hidden;
-    }
-    .hero-card::before {
-      content: ""; position: absolute; top: -60px; right: -40px;
-      width: 180px; height: 180px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(16,185,129,0.28), transparent 70%);
-      pointer-events: none;
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: relative; }
-    .hero-label { font-size: 11px; color: #94a3b8; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
-    .balance { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin: 4px 0 6px; color: #fff; }
-    .hero-sub { font-size: 12px; color: #cbd5e1; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .salary-cta {
-      display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
-      background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.38);
-      color: #6ee7b7; padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .salary-cta:hover { background: rgba(16,185,129,0.28); }
+  <section class="tab-page" id="tab-khata">
+    <div class="card"><div class="grid2" style="margin-bottom:0">
+      <div class="stat-pill"><span class="label" data-i18n="khataGet">MUJHE LENA HAI</span><strong class="green" id="khataReceive">₹0</strong></div>
+      <div class="stat-pill"><span class="label" data-i18n="khataGive">MUJHE DENA HAI</span><strong class="red" id="khataPay">₹0</strong></div>
+    </div></div>
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="newKhata">📒 Naya Udhaar / Split Jodo</h2></div>
+      <div class="grid2"><input id="kPerson" placeholder="Naam" /><input id="kAmount" type="number" placeholder="Amount (₹)" /></div>
+      <div class="grid2"><select id="kType"><option value="receive">Mujhe Lena Hai (+)</option><option value="pay">Mujhe Dena Hai (-)</option></select><input id="kNote" placeholder="Note (Optional)" /></div>
+      <button class="btn" style="width:100%" onclick="addKhata()" data-i18n="saveKhata">Khata Entry Save Karo</button>
+    </div>
+    <div class="card"><div class="section-head"><h2 data-i18n="activeKhata">Active Khata List</h2></div><div id="khataList"></div></div>
+  </section>
 
-    .score-ring {
-      width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0;
-      display: grid; place-items: center; position: relative;
-      background: conic-gradient(#10b981 calc(var(--p, 50) * 1%), rgba(255,255,255,0.1) 0);
-    }
-    .score-ring::after {
-      content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #0e1622;
-    }
-    .score-inner { position: relative; z-index: 1; text-align: center; }
-    .score-inner b { font-size: 20px; color: #fff; display: block; line-height: 1; }
-    .score-inner small { font-size: 9px; color: #94a3b8; font-weight: 700; letter-spacing: 0.5px; }
+  <section class="tab-page" id="tab-tools">
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="emiTitle">🏦 Loan / Bike EMI Calculator</h2></div>
+      <div class="grid2"><div class="field"><label>Loan Amount (₹)</label><input id="emiP" type="number" value="100000" oninput="calcEMI()" /></div><div class="field"><label>Interest (%)</label><input id="emiR" type="number" step="0.1" value="11.5" oninput="calcEMI()" /></div></div>
+      <div class="field"><label>Duration: <b id="emiNLabel">24 Months</b></label><input id="emiN" type="range" min="3" max="84" value="24" oninput="calcEMI()" /></div>
+      <div class="grid2"><div class="stat-pill"><span class="label">MONTHLY EMI</span><strong class="green" id="emiOut">₹0</strong></div><div class="stat-pill"><span class="label">INTEREST</span><strong class="gold" id="emiInt">₹0</strong></div></div>
+      <div class="bar bar-light"><div class="bar-fill" id="emiBar" style="width:75%"></div></div>
+      <div class="item-sub" style="justify-content:flex-end;margin-top:5px"><span id="emiTotalOut">Total</span></div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="sipTitle">📈 SIP Wealth Calculator</h2></div>
+      <div class="grid2"><div class="field"><label>Monthly SIP (₹)</label><input id="sipP" type="number" value="2000" oninput="calcSIP()" /></div><div class="field"><label>Return (%)</label><input id="sipR" type="number" step="0.5" value="12" oninput="calcSIP()" /></div></div>
+      <div class="field"><label>Years: <b id="sipYLabel">5 Years</b></label><input id="sipY" type="range" min="1" max="30" value="5" oninput="calcSIP()" /></div>
+      <div class="grid2" style="margin-bottom:0"><div class="stat-pill"><span class="label">INVESTED</span><strong id="sipInv">₹0</strong></div><div class="stat-pill"><span class="label">FINAL VALUE</span><strong class="green" id="sipVal">₹0</strong></div></div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="goalsTitle">🎯 Savings Goals</h2></div>
+      <div class="grid2"><input id="gTitle" placeholder="Goal Name" /><input id="gTarget" type="number" placeholder="Target ₹" /></div>
+      <button class="btn" style="width:100%;margin-bottom:12px" onclick="addGoal()" data-i18n="addGoalBtn">Goal Add Karo</button>
+      <div id="goalList"></div>
+    </div>
+  </section>
 
-    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr
+  <section class="tab-page" id="tab-deals">
+    <div class="card"><div class="section-head"><h2 data-i18n="dealsTitle">🎁 RebWell Verified Offers</h2></div><p class="label" data-i18n="dealsDesc">Direct partner offers.</p></div>
+    <div id="dealsList"></div>
+  </section>
+
+  <section class="tab-page" id="tab-card">
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="cardTitle">🔥 Status Card</h2><button class="mini-btn" onclick="togglePrivacy()">👁️ Privacy</button></div>
+      <canvas id="statusCanvas" width="720" height="900"></canvas>
+      <div class="grid2" style="margin-bottom:0"><button class="btn" onclick="downloadCard()">⬇️ Download</button><button class="btn-ghost" onclick="shareCard()">📤 Share</button></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span data-i18n="navHome">Home</span></button>
+  <button class="nav-btn" data-tab="khata" onclick="switchTab('khata')"><span class="ico">📒</span><span data-i18n="navKhata">Khata</span></button>
+  <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')"><span class="ico">🧮</span><span data-i18n="navTools">Tools</span></button>
+  <button class="nav-btn" data-tab="deals" onclick="switchTab('deals')"><span class="ico">🎁</span><span data-i18n="navDeals">Deals</span></button>
+  <button class="nav-btn" data-tab="card" onclick="switchTab('card')"><span class="ico">✨</span><span data-i18n="navCard">Card</span></button>
+</nav>
+
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 data-i18n="settingsTitle">⚙️ Settings</h3><button class="row-ico" onclick="closeSettings()">✕</button></div>
+    <div class="field"><label data-i18n="themeLbl">Theme</label><div class="toggle-group"><button class="opt-btn" id="opt-dark" onclick="setTheme('dark')">🌙 Dark</button><button class="opt-btn" id="opt-light" onclick="setTheme('light')">☀️ Light</button></div></div>
+    <div class="field"><label data-i18n="langLbl">Language</label><div class="toggle-group tri"><button class="opt-btn" id="opt-hinglish" onclick="setLang('hinglish')">Hinglish</button><button class="opt-btn" id="opt-hindi" onclick="setLang('hindi')">हिंदी</button><button class="opt-btn" id="opt-english" onclick="setLang('english')">English</button></div></div>
+    <div class="field"><label data-i18n="nameLbl">Name</label><input id="setName" placeholder="Sahil Ansari" /></div>
+    <div class="grid2"><div class="field"><label data-i18n="salaryLbl">Salary (₹)</label><input id="setSalary" type="number" /></div><div class="field"><label data-i18n="budgetLbl">Budget (₹)</label><input id="setBudget" type="number" /></div></div>
+    <div class="field"><label data-i18n="upiLbl">UPI ID</label><input id="setUpi" placeholder="name@upi" /></div>
+    <button class="btn" style="width:100%;margin-bottom:10px" onclick="saveSettings()" data-i18n="saveSetBtn">Save</button>
+    <div class="grid2"><button class="btn-ghost" onclick="exportCSV()">📄 CSV</button><button class="btn-ghost" onclick="exportBackup()">💾 Backup</button></div>
+    <div class="grid2"><button class="btn-ghost" onclick="document.getElementById('restoreFile').click()">📂 Restore</button><button class="btn-ghost" onclick="loadDemo()">🧪 Demo</button></div>
+    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    <button class="btn-ghost btn-red" style="width:100%" onclick="resetAll()" data-i18n="clearAllBtn">🗑️ Clear All</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="editModal" onclick="if(event.target===this) closeEdit()">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 data-i18n="editTitle">✏️ Edit Entry</h3><button class="row-ico" onclick="closeEdit()">✕</button></div>
+    <input type="hidden" id="editId" />
+    <div class="grid2"><div class="field"><label>Type</label><select id="editType"><option value="expense">− Expense</option><option value="income">+ Income</option></select></div><div class="field"><label>Amount (₹)</label><input id="editAmount" type="number" /></div></div>
+    <div class="field"><label>Title</label><input id="editName" /></div>
+    <div class="grid2"><div class="field"><label>Category</label><select id="editCat"></select></div><div class="field"><label>Mode</label><select id="editPay"><option value="UPI">📱 UPI</option><option value="Cash">💵 Cash</option><option value="Bank">🏦 Bank</option><option value="Card">💳 Card</option></select></div></div>
+    <button class="btn" style="width:100%" onclick="saveEdit()" data-i18n="saveChangesBtn">Save Changes</button>
+  </div>
+</div>
+
+<script src="./app.js?v=2"></script>
+</body>
+</html>
