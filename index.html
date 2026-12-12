@@ -1,1 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RebWell Finance — Smart Money Manager</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta name="theme-color" content="#09090d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #09090d;
+      --card: #13131c;
+      --card2: #1a1a26;
+      --border: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-soft: rgba(16,185,129,0.14);
+      --red: #f43f5e;
+      --red-soft: rgba(244,63,94,0.14);
+      --gold: #f59e0b;
+      --purple: #8b5cf6;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 84px;
+    }
+    .app { width: 100%; max-width: 480px; padding: 14px 14px 24px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding: 4px 2px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #04130d;
+      box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+    }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { font-size: 11px; color: var(--green); font-weight: 600; display: block; }
+    .head-btns { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 38px; height: 38px; border-radius: 12px; cursor: pointer;
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .icon-btn.active { border-color: var(--green); color: var(--green); }
 
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    }
+    .hero-card {
+      background: radial-gradient(circle at top right, rgba(16,185,129,0.18), transparent 55%),
+                  radial-gradient(circle at bottom left, rgba(139,92,246,0.12), transparent 55%),
+                  var(--card);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .balance { font-size: 30px; font-weight: 800; letter-spacing: -1px; margin: 4px 0 8px; }
+    .score-ring {
+      width: 74px; height: 74px; border-radius: 50%;
+      display: grid; place-items: center; flex-shrink: 0;
+      background: conic-gradient(var(--green) calc(var(--p, 50) * 1%), #232334 0);
+      position: relative;
+    }
+    .score-ring::after {
+      content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--card);
+    }
+    .score-inner { position: relative; z-index: 1; text-align: center; }
+    .score-inner b { font-size: 18px; display: block; line-height: 1; }
+    .score-inner small { font-size: 9px; color: var(--muted); font-weight: 700; }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .stat-pill {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px;
+    }
+    .stat-pill strong { display: block; font-size: 16px; margin-top: 3px; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .gold { color: var(--gold); }
+
+    .progress-wrap { margin-top: 12px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .bar { height: 8px; background: #232334; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), #34d399); border-radius: 99px; transition: width .3s; }
+
+    .smart-box { display: flex; gap: 8px; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%; background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); }
+    .btn {
+      background: linear-gradient(135deg, #10b981, #059669); color: #03150e;
+      border: none; border-radius: 12px; padding: 11px 15px; font-weight: 800;
+      font-size: 14px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-ghost {
+      background: var(--card2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 13px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(244,63,94,0.25); }
+    .btn-mic {
+      width: 44px; flex-shrink: 0; background: var(--card2); color: var(--green);
+      border: 1px solid rgba(16,185,129,0.35); border-radius: 12px; font-size: 18px; cursor: pointer;
+    }
+    .btn-mic.listening { background: var(--red); color: #fff; border-color: var(--red); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip:hover, .chip.active { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.35); }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-head h2 { font-size: 15px; font-weight: 700; }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cat-dot {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--card2);
+      display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+    }
+    .item-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .item-right { text-align: right; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+    .del-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 4px;
+    }
+    .del-btn:hover { color: var(--red); }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    .deal-card {
+      background: linear-gradient(145deg, #161623, #111119);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 8px;
+      border-radius: 99px; background: var(--green-soft); color: var(--green); margin-bottom: 6px;
+    }
+    .deal-card h3 { font-size: 15px; margin-bottom: 4px; }
+    .deal-card p { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+
+    .khata-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer;
+    }
+    .mini-btn.wa { background: rgba(37,211,102,0.14); color: #25d366; border-color: rgba(37,211,102,0.3); }
+    .mini-btn.settle { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.3); }
+
+    canvas#statusCanvas { width: 100%; border-radius: 16px; border: 1px solid var(--border); display: block; margin-bottom: 10px; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: rgba(13,13,20,0.95);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px 10px; z-index: 50;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--green); }
+
+    .empty { text-align: center; padding: 20px 10px; color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #03150e; font-weight: 800; font-size: 13px;
+      padding: 10px 16px; border-radius: 99px; z-index: 100; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo-box">RW</div>
+      <div>
+        <h1>RebWell Finance</h1>
+        <span>Smart Paisa Manager</span>
+      </div>
+    </div>
+    <div class="head-btns">
+      <button class="icon-btn" id="privacyBtn" title="Privacy Mode" onclick="togglePrivacy()">👁️</button>
+      <button class="icon-btn" title="Card & Settings" onclick="switchTab('card')">✨</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: HOME -->
+  <section class="tab-page active" id="tab-home">
+    <div class="card hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="label">NET BALANCE (IS MAHINE)</div>
+          <div class="balance" id="netBalance">₹0</div>
+          <div class="label" id="scoreMsg">Shuruat karo! Roz ka kharcha likho</div>
+        </div>
+        <div class="score-ring" id="scoreRing" style="--p:50">
+          <div class="score-inner">
+            <b id="scoreVal">50</b>
+            <small>SCORE</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span class="label">TOTAL INCOME</span>
+          <strong class="green" id="totalIncome">₹0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="label">TOTAL EXPENSE</span>
+          <strong class="red" id="totalExpense">₹0</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>Monthly Budget Usage</span>
+          <span id="budgetText">₹0 / ₹15,000</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- MAGIC SMART ADD -->
+    <div class="card">
+      <div class="section-head">
+        <h2>⚡ Magic Smart-Add (Hinglish / Voice / SMS)</h2>
+      </div>
+      <div class="label">Type karo, bolo, ya Bank/UPI SMS seedha paste kar do:</div>
+      <div class="smart-box">
+        <input id="smartInput" placeholder="Jaise: chai 40, petrol 500, salary 25000" onkeydown="if(event.key==='Enter') handleSmartAdd()" />
+        <button class="btn-mic" id="micBtn" title="Bol kar add karo" onclick="startVoice()">🎙️</button>
+        <button class="btn" onclick="handleSmartAdd()">Add</button>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="quickFill('Chai samosa 45')">☕ Chai 45</button>
+        <button class="chip" onclick="quickFill('Petrol 500')">⛽ Petrol 500</button>
+        <button class="chip" onclick="quickFill('Sabzi kirana 320')">🛒 Kirana 320</button>
+        <button class="chip" onclick="quickFill('Mobile recharge 299')">📱 Recharge 299</button>
+        <button class="chip" onclick="quickFill('Commission mila 1500')">💰 Income 1500</button>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="card">
+      <div class="section-head">
+        <h2>📋 Recent Hisaab</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="chip active" id="f-all" onclick="setFilter('all')">All</button>
+          <button class="chip" id="f-expense" onclick="setFilter('expense')">Kharcha</button>
+          <button class="chip" id="f-income" onclick="setFilter('income')">Income</button>
+        </div>
+      </div>
+      <div id="txnList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MINI KHATA -->
+  <section class="tab-page" id="tab-khata">
+    <div class="card">
+      <div class="stats-row" style="margin-top:0">
+        <div class="stat-pill">
+          <span class="label">MUJHE LENA HAI</span>
+          <strong class="green" id="khataReceive">₹0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="label">MUJHE DENA HAI</span>
+          <strong class="red" id="khataPay">₹0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2>📒 Naya Udhaar / Split Jodo</h2></div>
+      <div class="grid2">
+        <input id="kPerson" placeholder="Naam (jaise: Amit)" />
+        <input id="kAmount" type="number" placeholder="Amount (₹)" />
+      </div>
+      <div class="grid2">
+        <select id="kType">
+          <option value="receive">Mujhe Lena Hai (+)</option>
+          <option value="pay">Mujhe Dena Hai (-)</option>
+        </select>
+        <input id="kNote" placeholder="Kis baat ka? (Optional)" />
+      </div>
+      <button class="btn" style="width:100%" onclick="addKhata()">Khata Entry Save Karo</button>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2>Active Khata List</h2></div>
+      <div id="khataList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TOOLS (EMI, SIP, GOALS) -->
+  <section class="tab-page" id="tab-tools">
+    <div class="card">
+      <div class="section-head"><h2>🏦 Loan / Bike EMI Calculator</h2></div>
+      <div class="grid2">
+        <div class="field"><label>Loan Amount (₹)</label><input id="emiP" type="number" value="100000" oninput="calcEMI()" /></div>
+        <div class="field"><label>Interest (% Saalana)</label><input id="emiR" type="number" step="0.1" value="11.5" oninput="calcEMI()" /></div>
+      </div>
+      <div class="field"><label>Time (Months)</label><input id="emiN" type="number" value="24" oninput="calcEMI()" /></div>
+      <div class="stats-row">
+        <div class="stat-pill"><span class="label">MONTHLY EMI</span><strong class="green" id="emiOut">₹0</strong></div>
+        <div class="stat-pill"><span class="label">TOTAL INTEREST</span><strong class="gold" id="emiInt">₹0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2>📈 SIP Wealth Calculator</h2></div>
+      <div class="grid2">
+        <div class="field"><label>Monthly SIP (₹)</label><input id="sipP" type="number" value="2000" oninput="calcSIP()" /></div>
+        <div class="field"><label>Return (% Saalana)</label><input id="sipR" type="number" step="0.5" value="12" oninput="calcSIP()" /></div>
+      </div>
+      <div class="field"><label>Time (Years)</label><input id="sipY" type="number" value="5" oninput="calcSIP()" /></div>
+      <div class="stats-row">
+        <div class="stat-pill"><span class="label">TOTAL INVESTED</span><strong id="sipInv">₹0</strong></div>
+        <div class="stat-pill"><span class="label">FINAL VALUE</span><strong class="green" id="sipVal">₹0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2>🎯 Savings Goals</h2></div>
+      <div class="grid2">
+        <input id="gTitle" placeholder="Goal (e.g. Emergency Fund)" />
+        <input id="gTarget" type="number" placeholder="Target ₹" />
+      </div>
+      <button class="btn" style="width:100%;margin-bottom:12px" onclick="addGoal()">Goal Add Karo</button>
+      <div id="goalList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PARTNER DEALS -->
+  <section class="tab-page" id="tab-deals">
+    <div class="card">
+      <div class="section-head"><h2>🎁 RebWell Verified Finance Offers</h2></div>
+      <p class="label" style="line-height:1.5">Zero-balance accounts, lifetime free credit cards aur instant offers — direct official partner links.</p>
+    </div>
+    <div id="dealsList"></div>
+  </section>
+
+  <!-- TAB 5: VIRAL STATUS CARD & SETTINGS -->
+  <section class="tab-page" id="tab-card">
+    <div class="card">
+      <div class="section-head">
+        <h2>🔥 WhatsApp / Insta Status Card</h2>
+        <button class="mini-btn" onclick="togglePrivacy()">Privacy Toggle</button>
+      </div>
+      <canvas id="statusCanvas" width="720" height="900"></canvas>
+      <div class="grid2">
+        <button class="btn" onclick="downloadCard()">⬇️ PNG Download</button>
+        <button class="btn-ghost" onclick="shareCard()">📤 Share Card</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2>⚙️ Profile & Budget Settings</h2></div>
+      <div class="field"><label>Aapka Naam (Status Card par dikhega)</label><input id="setName" placeholder="Sahil Ansari" /></div>
+      <div class="field"><label>Monthly Budget Limit (₹)</label><input id="setBudget" type="number" placeholder="15000" /></div>
+      <div class="field"><label>Aapka UPI ID (WhatsApp Khata Reminder ke liye)</label><input id="setUpi" placeholder="name@upi" /></div>
+      <button class="btn" style="width:100%;margin-bottom:10px" onclick="saveSettings()">Settings Save Karo</button>
+      <div class="grid2">
+        <button class="btn-ghost" onclick="exportCSV()">📄 Export CSV</button>
+        <button class="btn-ghost" onclick="loadDemo()">🧪 Load Demo Data</button>
+      </div>
+      <button class="btn-ghost btn-red" style="width:100%;margin-top:8px" onclick="resetAll()">🗑️ Saara Data Clear Karo</button>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
+  <button class="nav-btn" data-tab="khata" onclick="switchTab('khata')"><span class="ico">📒</span>Khata</button>
+  <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')"><span class="ico">🧮</span>Tools</button>
+  <button class="nav-btn" data-tab="deals" onclick="switchTab('deals')"><span class="ico">🎁</span>Deals</button>
+  <button class="nav-btn" data-tab="card" onclick="switchTab('card')"><span class="ico">✨</span>Card</button>
+</nav>
+
+<script>
+  // ==========================================================
+  // APNE EARNING / REFERRAL LINKS YAHAN PASTE KAREIN
+  // ==========================================================
+  const PARTNER_DEALS = [
+    {
+      badge: 'ZERO BALANCE',
+      title: 'Instant Zero-Balance Savings Account',
+      desc: 'Koi minimum balance nahi, 5 minute mein Video KYC aur free virtual debit card.',
+      cta: 'Account Kholo →',
+      url: 'https://rebwell.in'
+    },
+    {
+      badge: 'LIFETIME FREE',
+      title: 'Top RuPay UPI Credit Card',
+      desc: 'UPI scan & pay par cashback, zero joining fee aur instant approval check.',
+      cta: 'Eligibility Check Karo →',
+      url: 'https://rebwell.in'
+    },
+    {
+      badge: 'QUICK CASH',
+      title: 'Low-Interest Personal Loan',
+      desc: '100% digital process, direct bank account transfer aur flexible EMI options.',
+      cta: 'Apply Now →',
+      url: 'https://rebwell.in'
+    },
+    {
+      badge: 'SAVE TAX & MONEY',
+      title: 'Bike / Car / Commercial Insurance',
+      desc: 'Zero paperwork, 2 minute mein policy PDF aur best renewal discount.',
+      cta: 'Quote Dekho →',
+      url: 'https://rebwell.in'
+    }
+  ];
+
+  const STORE_KEY = 'rebwell_finance_v1';
+  let filterMode = 'all';
+  let state = loadState();
+
+  function defaultState() {
+    return {
+      profile: { name: 'RebWell User', upi: '', budget: 15000, privacy: false },
+      txns: [],
+      khata: [],
+      goals: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        profile: Object.assign({ name: 'RebWell User', upi: '', budget: 15000, privacy: false }, parsed.profile || {}),
+        txns: Array.isArray(parsed.txns) ? parsed.txns : [],
+        khata: Array.isArray(parsed.khata) ? parsed.khata : [],
+        goals: Array.isArray(parsed.goals) ? parsed.goals : []
+      };
+    } catch { return defaultState(); }
+  }
+
+  function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.style.display = 'none', 2300);
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function fmt(n) {
+    if (state.profile.privacy) return '₹ ••••';
+    const abs = Math.round(Math.abs(Number(n) || 0));
+    return (n < 0 ? '-₹' : '₹') + abs.toLocaleString('en-IN');
+  }
+
+  function fmtAlways(n) {
+    return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.getElementById('tab-' + id).classList.add('active');
+    if (id === 'card') drawCard();
+  }
+
+  function togglePrivacy() {
+    state.profile.privacy = !state.profile.privacy;
+    saveState();
+    renderAll();
+    drawCard();
+    toast(state.profile.privacy ? 'Privacy Mode ON 🔒' : 'Privacy Mode OFF 👁️');
+  }
+
+  function quickFill(text) {
+    document.getElementById('smartInput').value = text;
+    handleSmartAdd();
+  }
+
+  function parseSmartText(raw) {
+    const cleaned = raw.replace(/(?:xx|a\/c|ac|acct)\s*\d+/gi, '').trim();
+    const match = cleaned.match(/(?:rs\.?|inr|₹)?\s*(\d+(?:,\d+)*(?:\.\d{1,2})?)/i);
+    if (!match) return null;
+    const amount = parseFloat(match[1].replace(/,/g, ''));
+    if (!amount || amount <= 0) return null;
+
+    const lower = cleaned.toLowerCase();
+    const isIncome = /(salary|credited|received|mila|mile|income|profit|commission|bonus|refund|cashback|aaya|aaye|earned|deposit)/i.test(lower)
+      && !/(debited|spent|paid|kharch|sent)/i.test(lower);
+
+    let category = isIncome ? 'Income' : 'General';
+    if (!isIncome) {
+      if (/(chai|samosa|food|zomato|swiggy|roti|hotel|dhaba|lunch|dinner|coffee|milk|doodh|sabzi|kirana|grocery|ration|blinkit|zepto|burger|pizza)/i.test(lower)) category = 'Food';
+      else if (/(petrol|diesel|fuel|auto|cab|uber|ola|rapido|bus|train|ticket|irctc|toll|fastag|bike|car|service)/i.test(lower)) category = 'Travel';
+      else if (/(recharge|jio|airtel|vi|bill|electricity|bijli|wifi|broadband|gas|cylinder|rent|kiraya|emi|loan|insurance)/i.test(lower)) category = 'Bills';
+      else if (/(amazon|flipkart|myntra|meesho|clothes|kapde|shoes|mobile|shopping|order)/i.test(lower)) category = 'Shopping';
+      else if (/(medicine|dawai|doctor|hospital|medical|gym|health)/i.test(lower)) category = 'Health';
+    }
+
+    let title = cleaned.replace(match[0], '').replace(/\b(rs\.?|inr|₹|debited|credited|from|to|via|upi|for|ka|ke|ki|mein|me|rs)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 2) title = isIncome ? 'Income Received' : category + ' Expense';
+    if (title.length > 36) title = title.slice(0, 36) + '...';
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+
+    return { id: Date.now(), type: isIncome ? 'income' : 'expense', amount, title, category, date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short' }) };
+  }
+
+  function handleSmartAdd() {
+    const inp = document.getElementById('smartInput');
+    const parsed = parseSmartText(inp.value);
+    if (!parsed) return toast('Amount likho! Jaise: Chai 40 ya Salary 20000');
+    state.txns.unshift(parsed);
+    saveState();
+    inp.value = '';
+    renderAll();
+    toast((parsed.type === 'income' ? '+ ' : '- ') + fmtAlways(parsed.amount) + ' (' + parsed.category + ') added!');
+  }
+
+  function startVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return toast('Is browser mein Voice mic supported nahi hai (Chrome use karein)');
+    const btn = document.getElementById('micBtn');
+    const rec = new SR();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    btn.classList.add('listening');
+    toast('Boliye... jaise "Petrol 500"');
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      document.getElementById('smartInput').value = spoken;
+      handleSmartAdd();
+    };
+    rec.onerror = () => toast('Awaaz samajh nahi aayi, dubara try karo');
+    rec.onend = () => btn.classList.remove('listening');
+    rec.start();
+  }
+
+  function setFilter(mode) {
+    filterMode = mode;
+    ['all','expense','income'].forEach(m => document.getElementById('f-'+m).classList.toggle('active', m === mode));
+    renderTxns();
+  }
+
+  function deleteTxn(id) {
+    state.txns = state.txns.filter(t => t.id !== id);
+    saveState();
+    renderAll();
+    toast('Entry delete ho gayi');
+  }
+
+  function catIcon(cat) {
+    return ({ Food:'🍔', Travel:'⛽', Bills:'⚡', Shopping:'🛍️', Health:'💊', Income:'💰', Khata:'📒' }[cat]) || '🧾';
+  }
+
+  function computeMetrics() {
+    let income = 0, expense = 0;
+    state.txns.forEach(t => { if (t.type === 'income') income += t.amount; else expense += t.amount; });
+    const net = income - expense;
+    const budget = Number(state.profile.budget) || 15000;
+    const budgetPct = Math.min(100, Math.round((expense / budget) * 100));
+
+    let score = 50;
+    if (state.txns.length > 0) {
+      const saveRate = income > 0 ? Math.max(0, (income - expense) / income) : 0;
+      const budgetBonus = expense <= budget ? 25 : Math.max(0, 25 - Math.round(((expense - budget) / budget) * 35));
+      const habitBonus = Math.min(20, state.txns.length * 2) + (state.goals.length > 0 ? 10 : 0);
+      score = Math.max(15, Math.min(99, Math.round(saveRate * 45 + budgetBonus + habitBonus)));
+    }
+    const msg = score >= 80 ? '🔥 Solid! Aap top savers mein ho' :
+                score >= 60 ? '👍 Badhiya control chal raha hai' :
+                score >= 40 ? '⚡ Budget par thoda dhyan do' : '⚠️ Kharcha zyada ho raha hai!';
+    return { income, expense, net, budget, budgetPct, score, msg };
+  }
+
+  function renderDashboard() {
+    const m = computeMetrics();
+    document.getElementById('netBalance').textContent = fmt(m.net);
+    document.getElementById('totalIncome').textContent = fmt(m.income);
+    document.getElementById('totalExpense').textContent = fmt(m.expense);
+    document.getElementById('scoreVal').textContent = m.score;
+    document.getElementById('scoreRing').style.setProperty('--p', m.score);
+    document.getElementById('scoreMsg').textContent = m.msg;
+    document.getElementById('budgetText').textContent = (state.profile.privacy ? '₹••• / ₹•••' : fmtAlways(m.expense) + ' / ' + fmtAlways(m.budget));
+    const bar = document.getElementById('budgetBar');
+    bar.style.width = m.budgetPct + '%';
+    bar.style.background = m.budgetPct > 90 ? '#f43f5e' : m.budgetPct > 70 ? '#f59e0b' : 'linear-gradient(90deg,#10b981,#34d399)';
+    document.getElementById('privacyBtn').classList.toggle('active', state.profile.privacy);
+  }
+
+  function renderTxns() {
+    const wrap = document.getElementById('txnList');
+    const items = state.txns.filter(t => filterMode === 'all' || t.type === filterMode);
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty">Abhi koi entry nahi hai. Upar Smart-Add se apna pehla kharcha ya income jodo!</div>';
+      return;
+    }
+    wrap.innerHTML = items.map(t => `
+      <div class="list-item">
+        <div class="item-left">
+          <div class="cat-dot">${catIcon(t.category)}</div>
+          <div style="min-width:0">
+            <div class="item-title">${esc(t.title)}</div>
+            <div class="item-sub">${esc(t.category)} • ${esc(t.date)}</div>
+          </div>
+        </div>
+        <div class="item-right">
+          <strong class="${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</strong>
+          <button class="del-btn" onclick="deleteTxn(${t.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // KHATA
+  function addKhata() {
+    const person = document.getElementById('kPerson').value.trim();
+    const amount = parseFloat(document.getElementById('kAmount').value);
+    const type = document.getElementById('kType').value;
+    const note = document.getElementById('kNote').value.trim();
+    if (!person || !amount || amount <= 0) return toast('Naam aur sahi amount bharo');
+    state.khata.unshift({ id: Date.now(), person, amount, type, note, date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short' }) });
+    saveState();
+    document.getElementById('kPerson').value = '';
+    document.getElementById('kAmount').value = '';
+    document.getElementById('kNote').value = '';
+    renderKhata();
+    toast('Khata entry save ho gayi!');
+  }
+
+  function sendWhatsApp(id) {
+    const k = state.khata.find(x => x.id === id);
+    if (!k) return;
+    const upiLine = state.profile.upi ? `\nUPI ID: ${state.profile.upi}` : '';
+    const msg = k.type === 'receive'
+      ? `Namaste ${k.person} ji, friendly reminder: ₹${Math.round(k.amount)} pending hain${k.note ? ' (' + k.note + ')' : ''}. Time milte hi bhej dijiyega.${upiLine}\n— Sent via RebWell Finance`
+      : `Namaste ${k.person} ji, mera ₹${Math.round(k.amount)} due note hai${k.note ? ' (' + k.note + ')' : ''}, jaldi clear kar dunga.\n— RebWell Finance`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function settleKhata(id) {
+    const k = state.khata.find(x => x.id === id);
+    if (!k) return;
+    state.txns.unshift({
+      id: Date.now(),
+      type: k.type === 'receive' ? 'income' : 'expense',
+      amount: k.amount,
+      title: (k.type === 'receive' ? 'Khata Mila: ' : 'Khata Diya: ') + k.person,
+      category: 'Khata',
+      date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short' })
+    });
+    state.khata = state.khata.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+    toast('Settle karke Main Hisaab mein add kar diya! ✅');
+  }
+
+  function deleteKhata(id) {
+    state.khata = state.khata.filter(x => x.id !== id);
+    saveState();
+    renderKhata();
+  }
+
+  function renderKhata() {
+    let rec = 0, pay = 0;
+    state.khata.forEach(k => { if (k.type === 'receive') rec += k.amount; else pay += k.amount; });
+    document.getElementById('khataReceive').textContent = fmt(rec);
+    document.getElementById('khataPay').textContent = fmt(pay);
+    const wrap = document.getElementById('khataList');
+    if (!state.khata.length) {
+      wrap.innerHTML = '<div class="empty">Koi pending udhaar ya split nahi hai.</div>';
+      return;
+    }
+    wrap.innerHTML = state.khata.map(k => `
+      <div class="list-item" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="item-title">${esc(k.person)}</div>
+            <div class="item-sub">${k.type==='receive'?'Lena hai':'Dena hai'} ${k.note ? '• ' + esc(k.note) : ''} • ${esc(k.date)}</div>
+          </div>
+          <strong class="${k.type==='receive'?'green':'red'}">${fmt(k.amount)}</strong>
+        </div>
+        <div class="khata-actions">
+          <button class="mini-btn wa" onclick="sendWhatsApp(${k.id})">💬 WhatsApp Reminder</button>
+          <button class="mini-btn settle" onclick="settleKhata(${k.id})">✅ Settle</button>
+          <button class="mini-btn" onclick="deleteKhata(${k.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // TOOLS: EMI, SIP, GOALS
+  function calcEMI() {
+    const P = parseFloat(document.getElementById('emiP').value) || 0;
+    const annual = parseFloat(document.getElementById('emiR').value) || 0;
+    const n = parseInt(document.getElementById('emiN').value) || 1;
+    const r = annual / 12 / 100;
+    const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    const totalInt = Math.max(0, emi * n - P);
+    document.getElementById('emiOut').textContent = fmtAlways(emi);
+    document.getElementById('emiInt').textContent = fmtAlways(totalInt);
+  }
+
+  function calcSIP() {
+    const P = parseFloat(document.getElementById('sipP').value) || 0;
+    const rate = parseFloat(document.getElementById('sipR').value) || 0;
+    const yrs = parseFloat(document.getElementById('sipY').value) || 1;
+    const n = yrs * 12;
+    const i = rate / 12 / 100;
+    const invested = P * n;
+    const fv = i === 0 ? invested : P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+    document.getElementById('sipInv').textContent = fmtAlways(invested);
+    document.getElementById('sipVal').textContent = fmtAlways(fv);
+  }
+
+  function addGoal() {
+    const title = document.getElementById('gTitle').value.trim();
+    const target = parseFloat(document.getElementById('gTarget').value);
+    if (!title || !target || target <= 0) return toast('Goal ka naam aur target bharo');
+    state.goals.unshift({ id: Date.now(), title, target, saved: 0 });
+    saveState();
+    document.getElementById('gTitle').value = '';
+    document.getElementById('gTarget').value = '';
+    renderAll();
+    toast('Savings Goal ban gaya! 🎯');
+  }
+
+  function addGoalMoney(id) {
+    const amt = parseFloat(prompt('Is goal mein kitna ₹ jama karna hai?', '500'));
+    if (!amt || amt <= 0) return;
+    const g = state.goals.find(x => x.id === id);
+    if (g) { g.saved += amt; saveState(); renderAll(); toast('Goal updated! 🎉'); }
+  }
+
+  function deleteGoal(id) {
+    state.goals = state.goals.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderGoals() {
+    const wrap = document.getElementById('goalList');
+    if (!state.goals.length) {
+      wrap.innerHTML = '<div class="empty">Abhi koi goal nahi hai. Bike, Phone ya Emergency Fund ka goal set karo!</div>';
+      return;
+    }
+    wrap.innerHTML = state.goals.map(g => {
+      const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+      return `
+        <div class="stat-pill" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b>${esc(g.title)} (${pct}%)</b>
+            <div style="display:flex;gap:6px">
+              <button class="mini-btn settle" onclick="addGoalMoney(${g.id})">+ Add ₹</button>
+              <button class="mini-btn" onclick="deleteGoal(${g.id})">✕</button>
+            </div>
+          </div>
+          <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="item-sub" style="margin-top:5px">${fmtAlways(g.saved)} / ${fmtAlways(g.target)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderDeals() {
+    document.getElementById('dealsList').innerHTML = PARTNER_DEALS.map(d => `
+      <div class="deal-card">
+        <span class="badge">${esc(d.badge)}</span>
+        <h3>${esc(d.title)}</h3>
+        <p>${esc(d.desc)}</p>
+        <a href="${esc(d.url)}" target="_blank" rel="noopener" style="text-decoration:none">
+          <button class="btn" style="width:100%">${esc(d.cta)}</button>
+        </a>
+      </div>
+    `).join('');
+  }
+
+  // VIRAL CANVAS STATUS CARD
+  function drawCard() {
+    const c = document.getElementById('statusCanvas');
+    const ctx = c.getContext('2d');
+    const m = computeMetrics();
+    const savePct = m.income > 0 ? Math.max(0, Math.round(((m.income - m.expense) / m.income) * 100)) : 0;
+
+    const grad = ctx.createLinearGradient(0, 0, 720, 900);
+    grad.addColorStop(0, '#0a0f1a');
+    grad.addColorStop(1, '#07070c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 720, 900);
+
+    const glow = ctx.createRadialGradient(560, 140, 20, 560, 140, 340);
+    glow.addColorStop(0, 'rgba(16,185,129,0.28)');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 720, 900);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, 664, 844);
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = '800 24px system-ui, sans-serif';
+    ctx.fillText('REBWELL FINANCE', 64, 96);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 20px system-ui, sans-serif';
+    ctx.fillText('MONTHLY MONEY REPORT • ' + (state.profile.name || 'USER').toUpperCase(), 64, 132);
+
+    // Score circle
+    ctx.beginPath();
+    ctx.arc(360, 330, 118, 0, Math.PI * 2);
+    ctx.strokeStyle = '#1e2433';
+    ctx.lineWidth = 20;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(360, 330, 118, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * (m.score / 100)));
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 20;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 84px system-ui, sans-serif';
+    ctx.fillText(String(m.score), 360, 350);
+    ctx.fillStyle = '#10b981';
+    ctx.font = '700 20px system-ui, sans-serif';
+    ctx.fillText('MONEY SCORE / 100', 360, 392);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 26px system-ui, sans-serif';
+    ctx.fillText(m.msg, 360, 505);
+
+    // Boxes
+    ctx.textAlign = 'left';
+    const boxes = [
+      { x: 64, label: 'NET BALANCE', val: fmt(m.net), col: '#f8fafc' },
+      { x: 376, label: 'SAVINGS RATE', val: savePct + '%', col: '#10b981' }
+    ];
+    boxes.forEach(b => {
+      ctx.fillStyle = '#131622';
+      ctx.fillRect(b.x, 555, 280, 130);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.strokeRect(b.x, 555, 280, 130);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 18px system-ui, sans-serif';
+      ctx.fillText(b.label, b.x + 22, 600);
+      ctx.fillStyle = b.col;
+      ctx.font = '800 34px system-ui, sans-serif';
+      ctx.fillText(b.val, b.x + 22, 652);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 20px system-ui, sans-serif';
+    ctx.fillText('Smart Hinglish Expense & Khata Tracker', 360, 775);
+    ctx.fillStyle = '#10b981';
+    ctx.font = '800 22px system-ui, sans-serif';
+    ctx.fillText('Powered by RebWell Finance', 360, 815);
+    ctx.textAlign = 'left';
+  }
+
+  function downloadCard() {
+    drawCard();
+    const a = document.createElement('a');
+    a.download = 'RebWell-Money-Score.png';
+    a.href = document.getElementById('statusCanvas').toDataURL('image/png');
+    a.click();
+    toast('Status Card download ho gaya! 🔥');
+  }
+
+  async function shareCard() {
+    drawCard();
+    const c = document.getElementById('statusCanvas');
+    if (navigator.share && c.toBlob) {
+      c.toBlob(async (blob) => {
+        const file = new File([blob], 'RebWell-Money-Score.png', { type: 'image/png' });
+        try {
+          await navigator.share({ title: 'My RebWell Money Score', text: 'Check out my monthly Money Score on RebWell Finance!', files: [file] });
+        } catch { downloadCard(); }
+      });
+    } else {
+      downloadCard();
+    }
+  }
+
+  // SETTINGS & DATA
+  function saveSettings() {
+    state.profile.name = document.getElementById('setName').value.trim() || 'RebWell User';
+    state.profile.budget = parseFloat(document.getElementById('setBudget').value) || 15000;
+    state.profile.upi = document.getElementById('setUpi').value.trim();
+    saveState();
+    renderAll();
+    drawCard();
+    toast('Settings save ho gayi! ✅');
+  }
+
+  function exportCSV() {
+    if (!state.txns.length) return toast('Export karne ke liye koi data nahi hai');
+    let csv = 'Date,Type,Category,Title,Amount\n';
+    state.txns.forEach(t => { csv += `"${t.date}","${t.type}","${t.category}","${t.title.replace(/"/g,'""')}",${t.amount}\n`; });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'RebWell-Finance-Report.csv';
+    a.click();
+  }
+
+  function loadDemo() {
+    state.txns = [
+      { id: 1, type: 'income', amount: 28000, title: 'Monthly Salary + Side Income', category: 'Income', date: '01 Dec' },
+      { id: 2, type: 'expense', amount: 1850, title: 'Petrol & Bike Service', category: 'Travel', date: '04 Dec' },
+      { id: 3, type: 'expense', amount: 2400, title: 'Ghar ka Ration & Sabzi', category: 'Food', date: '07 Dec' },
+      { id: 4, type: 'expense', amount: 699, title: 'WiFi & Mobile Recharge', category: 'Bills', date: '10 Dec' }
+    ];
+    state.khata = [
+      { id: 11, person: 'Rahul', type: 'receive', amount: 1200, note: 'Petrol & Chai split', date: '08 Dec' }
+    ];
+    state.goals = [
+      { id: 21, title: 'Emergency Fund', target: 50000, saved: 18500 }
+    ];
+    saveState();
+    renderAll();
+    drawCard();
+    toast('Demo data load ho gaya! 🧪');
+  }
+
+  function resetAll() {
+    if (!confirm('Saara data hamesha ke liye clear karna hai?')) return;
+    state = defaultState();
+    saveState();
+    renderAll();
+    drawCard();
+    toast('Saara data clear ho gaya');
+  }
+
+  function syncSettingsUI() {
+    document.getElementById('setName').value = state.profile.name || '';
+    document.getElementById('setBudget').value = state.profile.budget || 15000;
+    document.getElementById('setUpi').value = state.profile.upi || '';
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderTxns();
+    renderKhata();
+    renderGoals();
+    syncSettingsUI();
+  }
+
+  // INIT
+  renderDeals();
+  calcEMI();
+  calcSIP();
+  renderAll();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
