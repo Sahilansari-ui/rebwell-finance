@@ -494,3 +494,26 @@ function renderAll() { renderDashboard(); renderAnalytics(); renderTxns(); rende
 
 populateCategorySelects(); renderDeals(); applyTheme(); applyLang(); calcEMI(); calcSIP();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+
+async function installPWA() {
+  if (!deferredPrompt) return toast('Chrome menu (⋮) → Install app par tap karo');
+  deferredPrompt.prompt();
+  const res = await deferredPrompt.userChoice;
+  if (res.outcome === 'accepted') {
+    toast('RebWell Finance install ho raha hai! 🎉');
+    document.getElementById('installBar').style.display = 'none';
+  }
+  deferredPrompt = null;
+}
+
+window.addEventListener('appinstalled', () => {
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'none';
+});
