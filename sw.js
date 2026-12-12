@@ -1,16 +1,6 @@
-const CACHE_NAME = 'rebwell-finance-v3';
-const ASSETS = [
-  './',
-  './index.html',
-  './style.css?v=2',
-  './app.js?v=2',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE_NAME = 'rebwell-finance-v4';
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
