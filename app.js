@@ -512,6 +512,83 @@ async function installPWA() {
   }
   deferredPrompt = null;
 }
+(function () {
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
+
+  let promptEvent = null;
+
+  const wrap = document.createElement('div');
+  wrap.id = 'rwInstallPopup';
+  wrap.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.74);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;padding:16px;';
+  wrap.innerHTML = `
+    <div style="width:100%;max-width:360px;background:#111622;border:1px solid rgba(16,185,129,0.45);border-radius:22px;padding:22px 18px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.65);font-family:system-ui,sans-serif;">
+      <div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#10b981,#0ea5e9);color:#04130d;font-weight:800;font-size:22px;display:grid;place-items:center;margin:0 auto 12px;">RW</div>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;">Install RebWell Finance</h3>
+      <p id="rwInstallStatus" style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:16px;">1 tap mein full-screen app install karo — bina Chrome bar ke aur offline bhi chalega.</p>
+      <button id="rwInstallBtn" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">⬇️ Download & Install App</button>
+      <button id="rwCloseBtn" style="width:100%;background:transparent;color:#94a3b8;border:1px solid rgba(255,255,255,0.14);padding:10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;">Abhi nahi</button>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const statusEl = document.getElementById('rwInstallStatus');
+  const installBtn = document.getElementById('rwInstallBtn');
+  document.getElementById('rwCloseBtn').onclick = () => { wrap.style.display = 'none'; };
+
+  setTimeout(() => { wrap.style.display = 'flex'; }, 1200);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    promptEvent = e;
+    statusEl.innerHTML = '✅ <b>Install Ready!</b> Neeche button dabao aur 1 tap mein install karo.';
+    wrap.style.display = 'flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    wrap.style.display = 'none';
+    if (typeof toast === 'function') toast('RebWell Finance Install ho gaya! 🎉');
+  });
+
+  installBtn.onclick = async () => {
+    if (promptEvent) {
+      promptEvent.prompt();
+      const res = await promptEvent.userChoice;
+      if (res.outcome === 'accepted') wrap.style.display = 'none';
+      promptEvent = null;
+      return;
+    }
+
+    statusEl.textContent = 'Check kar raha hoon ki install kyun ruka hai...';
+    const errors = [];
+    try {
+      const mRes = await fetch('./manifest.json?t=' + Date.now());
+      if (!mRes.ok) errors.push('manifest.json missing (' + mRes.status + ')');
+      else {
+        const mJson = await mRes.json();
+        if (!mJson.icons || !mJson.icons.length) errors.push('manifest.json mein icons missing');
+      }
+    } catch {
+      errors.push('manifest.json mein JSON format galat hai');
+    }
+
+    for (const f of ['icon-192.png', 'icon-512.png']) {
+      try {
+        const r = await fetch('./' + f + '?t=' + Date.now());
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok) errors.push(f + ' repo mein upload nahi hai (404)');
+        else if (!ct.includes('image/png')) errors.push(f + ' asli PNG nahi hai');
+      } catch {
+        errors.push(f + ' load nahi hui');
+      }
+    }
+
+    if (errors.length) {
+      statusEl.innerHTML = '❌ <b>Is wajah se ruka hai:</b><br>' + errors.join('<br>');
+    } else {
+      statusEl.innerHTML = '✅ Saari files sahi hain! Chrome menu (⋮) → <b>Add to Home screen → Install</b> dabao.';
+    }
+  };
+})();
 
 window.addEventListener('appinstalled', () => {
   const bar = document.getElementById('installBar');
