@@ -192,6 +192,85 @@
   </div>
 </div>
 
-<script src="./app.js?v=2"></script>
+<script src="./app.js?v=5"></script>
+<script>
+(function () {
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
+  const old1 = document.getElementById('rwInstallPopup'); if (old1) old1.remove();
+  const old2 = document.getElementById('installBar'); if (old2) old2.style.display = 'none';
+
+  let installPrompt = null;
+  const box = document.createElement('div');
+  box.id = 'rwAutoInstall';
+  box.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:16px;';
+  box.innerHTML = `
+    <div style="width:100%;max-width:350px;background:#111622;border:1px solid rgba(16,185,129,0.5);border-radius:22px;padding:22px 18px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.7);font-family:system-ui,sans-serif;">
+      <img src="./icon-192.png" alt="RW" style="width:64px;height:64px;border-radius:16px;margin:0 auto 12px;display:block;border:1px solid rgba(16,185,129,0.4);" />
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;">Install RebWell Finance</h3>
+      <p id="rwPopMsg" style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:16px;">1 tap mein full-screen app install karo — bina Chrome bar ke aur offline bhi chalega.</p>
+      <button id="rwPopBtn" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">⬇️ Download & Install App</button>
+      <button id="rwPopClose" style="width:100%;background:transparent;color:#94a3b8;border:1px solid rgba(255,255,255,0.14);padding:10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;">Abhi nahi</button>
+    </div>
+  `;
+  document.body.appendChild(box);
+
+  const msg = document.getElementById('rwPopMsg');
+  const btn = document.getElementById('rwPopBtn');
+  document.getElementById('rwPopClose').onclick = () => { box.style.display = 'none'; };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    msg.innerHTML = '✅ <b>Install Ready!</b> Neeche button dabao aur 1 tap mein install karo.';
+    box.style.display = 'flex';
+  });
+
+  window.addEventListener('appinstalled', () => { box.style.display = 'none'; });
+  setTimeout(() => { box.style.display = 'flex'; }, 1000);
+
+  function checkImg(src) {
+    return new Promise((res) => {
+      const i = new Image();
+      i.onload = () => res({ ok: true, w: i.naturalWidth, h: i.naturalHeight });
+      i.onerror = () => res({ ok: false, w: 0, h: 0 });
+      i.src = src + '?t=' + Date.now();
+    });
+  }
+
+  btn.onclick = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const ch = await installPrompt.userChoice;
+      if (ch.outcome === 'accepted') box.style.display = 'none';
+      installPrompt = null;
+      return;
+    }
+    msg.textContent = 'Check kar raha hoon...';
+    const errs = [];
+    try {
+      const r = await fetch('./manifest.json?t=' + Date.now());
+      if (!r.ok) errs.push('manifest.json missing (' + r.status + ')');
+      else {
+        const j = await r.json();
+        if (!j.name && !j.short_name) errs.push('manifest mein name nahi hai');
+        if (!j.start_url) errs.push('manifest mein start_url nahi hai');
+        if (!j.icons || !j.icons.length) errs.push('manifest mein icons nahi hain');
+      }
+    } catch { errs.push('manifest.json ka JSON format galat hai'); }
+
+    const a = await checkImg('./icon-192.png');
+    if (!a.ok) errs.push('icon-192.png load nahi hui');
+    else if (a.w < 192 || a.h < 192) errs.push('icon-192.png ka size ' + a.w + 'x' + a.h + ' hai (192x192 chahiye)');
+
+    const b = await checkImg('./icon-512.png');
+    if (!b.ok) errs.push('icon-512.png load nahi hui');
+    else if (b.w < 512 || b.h < 512) errs.push('icon-512.png ka size ' + b.w + 'x' + b.h + ' hai (512x512 chahiye)');
+
+    msg.innerHTML = errs.length
+      ? '❌ <b>Exact Error:</b><br>' + errs.join('<br>')
+      : '✅ Saari files 100% sahi hain! Chrome ke 3 dots (⋮) → <b>Add to Home screen → Install</b> par tap karo.';
+  };
+})();
+</script>
 </body>
 </html>
