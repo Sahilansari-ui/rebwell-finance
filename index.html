@@ -4,13 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RebWell Finance — Smart Money OS</title>
-  <link rel="manifest" href="./manifest.json?v=5" />
+  <link rel="manifest" href="./manifest.json?v=6" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#070a10" id="metaTheme" />
-  <meta name="theme-color" content="#070a10" id="metaTheme" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="./style.css?v=2" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -27,16 +26,22 @@
       <button class="icon-btn" onclick="openSettings()">⚙️</button>
     </div>
   </header>
-  <div id="installBar" style="display:none;background:linear-gradient(135deg,#10b981,#059669);color:#03150e;padding:11px 14px;border-radius:16px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:13px;">
-    <span>📲 RebWell Finance App Install Karo</span>
-    <button onclick="installPWA()" style="background:#070a10;color:#fff;border:none;padding:8px 13px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;">Install</button>
-  </div>
 
   <section class="tab-page active" id="tab-home">
+    <!-- MONTH SWITCHER -->
+    <div class="month-bar">
+      <div class="month-nav">
+        <button class="m-btn" onclick="changeMonth(-1)">◀</button>
+        <span class="m-label" id="monthLabel">Dec 2026</span>
+        <button class="m-btn" onclick="changeMonth(1)">▶</button>
+      </div>
+      <button class="m-all" id="monthAllBtn" onclick="toggleAllMonths()">All Time</button>
+    </div>
+
     <div class="card hero-card">
       <div class="hero-top">
         <div>
-          <div class="hero-label" data-i18n="netBalance">NET BALANCE (IS MAHINE)</div>
+          <div class="hero-label" data-i18n="netBalance">NET BALANCE</div>
           <div class="balance" id="netBalance">₹0</div>
           <div class="hero-sub" id="scoreMsg">Shuruat karo!</div>
           <button class="salary-cta" onclick="quickAddSalary()" id="salaryQuickBtn">💼 + Salary Add Karo</button>
@@ -57,38 +62,39 @@
     </div>
 
     <div class="card">
-      <div class="section-head"><h2 data-i18n="smartAddTitle">⚡ Automagic Smart-Add</h2><span class="label">200petrol • 25000sellery</span></div>
+      <div class="section-head"><h2 data-i18n="smartAddTitle">⚡ Automagic Smart-Add</h2><span class="label">40 chay • ghar se aaye</span></div>
       <div class="seg-row">
         <button class="seg-btn active" id="mode-auto" onclick="setAddMode('auto')" data-i18n="modeAuto">✨ Auto</button>
         <button class="seg-btn exp" id="mode-expense" onclick="setAddMode('expense')" data-i18n="modeExp">− Kharcha</button>
         <button class="seg-btn inc" id="mode-income" onclick="setAddMode('income')" data-i18n="modeInc">+ Income</button>
       </div>
       <div class="smart-box">
-        <input id="smartInput" placeholder="Likho: 200petrol, 500rashan, 25000 salary..." oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') handleSmartAdd()" />
+        <input id="smartInput" placeholder="Likho: 40 chay, 5000 ghar se aaye, 200petrol..." oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') handleSmartAdd()" />
         <button class="btn-mic" id="micBtn" onclick="startVoice()">🎙️</button>
         <button class="btn" onclick="handleSmartAdd()" data-i18n="addBtn">Add</button>
       </div>
       <div class="preview-box" id="livePreview">
         <div class="preview-top">
-          <div class="preview-meta"><button class="p-badge" id="prevTypeBtn" onclick="flipPreviewType()">− Expense</button><strong id="prevTitle" style="font-size:13px">Petrol</strong></div>
-          <strong id="prevAmount" style="font-size:16px">₹200</strong>
+          <div class="preview-meta"><button class="p-badge" id="prevTypeBtn" onclick="flipPreviewType()">− Expense</button><strong id="prevTitle" style="font-size:13px">Chay</strong></div>
+          <strong id="prevAmount" style="font-size:16px">₹40</strong>
         </div>
         <div class="preview-controls">
           <select id="prevCat" onchange="manualPrevCat=this.value"></select>
           <select id="prevPay" onchange="manualPrevPay=this.value"><option value="UPI">📱 UPI</option><option value="Cash">💵 Cash</option><option value="Bank">🏦 Bank</option><option value="Card">💳 Card</option></select>
+          <input id="prevDate" type="date" onchange="manualPrevDate=this.value" />
         </div>
       </div>
       <div class="chips">
+        <button class="chip" onclick="quickFill('40 chay')">☕ 40 Chay</button>
         <button class="chip" onclick="quickFill('200petrol')">⛽ 200 Petrol</button>
         <button class="chip" onclick="quickFill('500 rashan')">🛒 500 Rashan</button>
-        <button class="chip" onclick="quickFill('45 chai')">☕ 45 Chai</button>
         <button class="chip" onclick="quickFill('299 recharge')">📱 299 Recharge</button>
-        <button class="chip" onclick="quickFill('25000 salary')">💼 +25k Salary</button>
+        <button class="chip" onclick="quickFill('5000 ghar se aaye')">🏠 +5k Ghar se</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-head"><h2 data-i18n="analyticsTitle">📊 Kharcha Breakdown</h2><span class="label" id="topCatBadge">—</span></div>
+      <div class="section-head"><h2 data-i18n="analyticsTitle">📊 Poora Kharcha Breakdown</h2><span class="label" id="topCatBadge">—</span></div>
       <div id="analyticsBody"></div>
     </div>
 
@@ -101,7 +107,10 @@
           <button class="chip" id="f-income" onclick="setFilter('income')" data-i18n="fInc">Income</button>
         </div>
       </div>
-      <div class="search-row"><input id="searchTxn" placeholder="Search karo..." oninput="renderTxns()" /></div>
+      <div class="search-row">
+        <input id="searchTxn" placeholder="Search karo..." oninput="renderTxns()" />
+        <button class="chip active" id="catFilterChip" style="display:none" onclick="clearCatFilter()">Cat ✕</button>
+      </div>
       <div id="txnList"></div>
     </div>
   </section>
@@ -186,91 +195,12 @@
     <div class="modal-head"><h3 data-i18n="editTitle">✏️ Edit Entry</h3><button class="row-ico" onclick="closeEdit()">✕</button></div>
     <input type="hidden" id="editId" />
     <div class="grid2"><div class="field"><label>Type</label><select id="editType"><option value="expense">− Expense</option><option value="income">+ Income</option></select></div><div class="field"><label>Amount (₹)</label><input id="editAmount" type="number" /></div></div>
-    <div class="field"><label>Title</label><input id="editName" /></div>
+    <div class="grid2"><div class="field"><label>Title</label><input id="editName" /></div><div class="field"><label>Date</label><input id="editDate" type="date" /></div></div>
     <div class="grid2"><div class="field"><label>Category</label><select id="editCat"></select></div><div class="field"><label>Mode</label><select id="editPay"><option value="UPI">📱 UPI</option><option value="Cash">💵 Cash</option><option value="Bank">🏦 Bank</option><option value="Card">💳 Card</option></select></div></div>
     <button class="btn" style="width:100%" onclick="saveEdit()" data-i18n="saveChangesBtn">Save Changes</button>
   </div>
 </div>
 
-<script src="./app.js?v=5"></script>
-<script>
-(function () {
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
-  const old1 = document.getElementById('rwInstallPopup'); if (old1) old1.remove();
-  const old2 = document.getElementById('installBar'); if (old2) old2.style.display = 'none';
-
-  let installPrompt = null;
-  const box = document.createElement('div');
-  box.id = 'rwAutoInstall';
-  box.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:16px;';
-  box.innerHTML = `
-    <div style="width:100%;max-width:350px;background:#111622;border:1px solid rgba(16,185,129,0.5);border-radius:22px;padding:22px 18px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.7);font-family:system-ui,sans-serif;">
-      <img src="./icon-192.png" alt="RW" style="width:64px;height:64px;border-radius:16px;margin:0 auto 12px;display:block;border:1px solid rgba(16,185,129,0.4);" />
-      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;">Install RebWell Finance</h3>
-      <p id="rwPopMsg" style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:16px;">1 tap mein full-screen app install karo — bina Chrome bar ke aur offline bhi chalega.</p>
-      <button id="rwPopBtn" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">⬇️ Download & Install App</button>
-      <button id="rwPopClose" style="width:100%;background:transparent;color:#94a3b8;border:1px solid rgba(255,255,255,0.14);padding:10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;">Abhi nahi</button>
-    </div>
-  `;
-  document.body.appendChild(box);
-
-  const msg = document.getElementById('rwPopMsg');
-  const btn = document.getElementById('rwPopBtn');
-  document.getElementById('rwPopClose').onclick = () => { box.style.display = 'none'; };
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    installPrompt = e;
-    msg.innerHTML = '✅ <b>Install Ready!</b> Neeche button dabao aur 1 tap mein install karo.';
-    box.style.display = 'flex';
-  });
-
-  window.addEventListener('appinstalled', () => { box.style.display = 'none'; });
-  setTimeout(() => { box.style.display = 'flex'; }, 1000);
-
-  function checkImg(src) {
-    return new Promise((res) => {
-      const i = new Image();
-      i.onload = () => res({ ok: true, w: i.naturalWidth, h: i.naturalHeight });
-      i.onerror = () => res({ ok: false, w: 0, h: 0 });
-      i.src = src + '?t=' + Date.now();
-    });
-  }
-
-  btn.onclick = async () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      const ch = await installPrompt.userChoice;
-      if (ch.outcome === 'accepted') box.style.display = 'none';
-      installPrompt = null;
-      return;
-    }
-    msg.textContent = 'Check kar raha hoon...';
-    const errs = [];
-    try {
-      const r = await fetch('./manifest.json?t=' + Date.now());
-      if (!r.ok) errs.push('manifest.json missing (' + r.status + ')');
-      else {
-        const j = await r.json();
-        if (!j.name && !j.short_name) errs.push('manifest mein name nahi hai');
-        if (!j.start_url) errs.push('manifest mein start_url nahi hai');
-        if (!j.icons || !j.icons.length) errs.push('manifest mein icons nahi hain');
-      }
-    } catch { errs.push('manifest.json ka JSON format galat hai'); }
-
-    const a = await checkImg('./icon-192.png');
-    if (!a.ok) errs.push('icon-192.png load nahi hui');
-    else if (a.w < 192 || a.h < 192) errs.push('icon-192.png ka size ' + a.w + 'x' + a.h + ' hai (192x192 chahiye)');
-
-    const b = await checkImg('./icon-512.png');
-    if (!b.ok) errs.push('icon-512.png load nahi hui');
-    else if (b.w < 512 || b.h < 512) errs.push('icon-512.png ka size ' + b.w + 'x' + b.h + ' hai (512x512 chahiye)');
-
-    msg.innerHTML = errs.length
-      ? '❌ <b>Exact Error:</b><br>' + errs.join('<br>')
-      : '✅ Saari files 100% sahi hain! Chrome ke 3 dots (⋮) → <b>Add to Home screen → Install</b> par tap karo.';
-  };
-})();
-</script>
+<script src="./app.js?v=6"></script>
 </body>
 </html>
