@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rebwell-finance-v4';
+const CACHE_NAME = 'rebwell-finance-v6';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
