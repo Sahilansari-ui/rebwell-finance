@@ -1,7 +1,7 @@
 // =========================================================================
 // SIRF YE 2 LINES UPDATE KAREIN — POORE APP KE DEALS & AD POPUP CONNECT HO JAYENGE
 // =========================================================================
-const GROMO_WEBSITE_URL = 'sales.gromo.in/gp-website/g/aVqzfTea8Y1Q3f0xaRiQN';
+const GROMO_WEBSITE_URL = 'https://sales.gromo.in/gp-website/g/aVqzfTea8Y1Q3f0xaRiQN';
 const INSURANCE_WHATSAPP = '917900505784'; // 91 ke saath apna 10-digit WhatsApp number
 
 const INSURANCE_URL = `https://wa.me/${INSURANCE_WHATSAPP}?text=${encodeURIComponent('Hi, mujhe apni Bike / Car / Commercial vehicle ka best insurance quote chahiye (via RebWell Finance).')}`;
